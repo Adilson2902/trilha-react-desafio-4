@@ -25,7 +25,7 @@ class Modal extends Component<iProps, iState> {
     const { isOpen } = this.props;
 
     if (prevProps.isOpen !== isOpen) {
-      console.log(this.props)
+
       this.setState({ modalStatus: isOpen })
     }
   }
@@ -36,7 +36,8 @@ class Modal extends Component<iProps, iState> {
 
     return (
       <ReactModal
-        shouldCloseOnOverlayClick={!false}
+        contentLabel="Dados do prato"
+        shouldCloseOnOverlayClick
         onRequestClose={setIsOpen}
         isOpen={modalStatus}
         ariaHideApp={false}
@@ -51,7 +52,9 @@ class Modal extends Component<iProps, iState> {
             background: '#F0F0F5',
             color: '#000000',
             borderRadius: '8px',
-            width: '736px',
+            width: 'min(736px, 94vw)',
+            maxHeight: '90vh',
+            overflowY: 'auto',
             border: 'none',
           },
           overlay: {

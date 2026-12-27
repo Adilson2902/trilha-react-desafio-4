@@ -57,7 +57,7 @@ class Food extends Component<iPropsFood, iStateFood> {
   setEditingFood = () => {
     const { food, handleEditFood } = this.props;
 
-    handleEditFood(food);
+    handleEditFood({ ...food, available: this.state.isAvailable });
   }
 
   render() {
@@ -81,7 +81,7 @@ class Food extends Component<iPropsFood, iStateFood> {
             <button
               type="button"
               className="icon"
-              onClick={this.setEditingFood}
+              aria-label={`Editar ${food.name}`} onClick={this.setEditingFood}
               data-testid={`edit-food-${food.id}`}
             >
               <FiEdit3 size={20} />
@@ -90,7 +90,7 @@ class Food extends Component<iPropsFood, iStateFood> {
             <button
               type="button"
               className="icon"
-              onClick={() => handleDelete(food.id)}
+              aria-label={`Remover ${food.name}`} onClick={() => handleDelete(food.id)}
               data-testid={`remove-food-${food.id}`}
             >
               <FiTrash size={20} />
@@ -104,7 +104,7 @@ class Food extends Component<iPropsFood, iStateFood> {
               <input
                 id={`available-switch-${food.id}`}
                 type="checkbox"
-                checked={isAvailable}
+                aria-label={`Disponibilidade de ${food.name}`} checked={isAvailable}
                 onChange={this.toggleAvailable}
                 data-testid={`change-status-food-${food.id}`}
               />

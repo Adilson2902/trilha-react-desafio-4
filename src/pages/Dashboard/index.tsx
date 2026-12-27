@@ -20,6 +20,9 @@ interface iFood
 interface iStateDashboard
 {
   foods: iFood[];
+  query: string;
+  loading: boolean;
+  error: string;
   editingFood: iFood;
   modalOpen: boolean;
   editModalOpen: boolean;
@@ -34,16 +37,27 @@ class Dashboard extends Component<iProps,iStateDashboard> {
     super(props);
     this.state = {
       foods: [],
+      query: '',
+      loading: true,
+      error: '',
       editingFood: {} as iFood,
       modalOpen: false,
       editModalOpen: false,
     }
   }
 
-  async componentDidMount() {
-    const response = await api.get('/foods');
+  componentDidMount() {
+    this.loadFoods();
+  }
 
-    this.setState({ foods: response.data });
+  loadFoods = async () => {
+    this.setState({ loading: true, error: '' });
+    try {
+      const response = await api.get('/foods');
+      this.setState({ foods: response.data, loading: false });
+    } catch {
+      this.setState({ loading: false, error: 'Não foi possível consultar o cardápio.' });
+    }
   }
 
   handleAddFood = async (food: iFood) => {
@@ -57,7 +71,7 @@ class Dashboard extends Component<iProps,iStateDashboard> {
 
       this.setState({ foods: [...foods, response.data] });
     } catch (err) {
-      console.log(err);
+      this.setState({ error: 'Não foi possível salvar o prato. Confira a conexão.' });
     }
   }
 
@@ -76,14 +90,20 @@ class Dashboard extends Component<iProps,iStateDashboard> {
 
       this.setState({ foods: foodsUpdated });
     } catch (err) {
-      console.log(err);
+      this.setState({ error: 'Não foi possível salvar o prato. Confira a conexão.' });
     }
   }
 
   handleDeleteFood = async (id: number) => {
     const { foods } = this.state;
 
-    await api.delete(`/foods/${id}`);
+    if (!window.confirm('Remover este prato do cardápio?')) return;
+    try {
+      await api.delete(`/foods/${id}`);
+    } catch {
+      this.setState({ error: 'Não foi possível remover o prato.' });
+      return;
+    }
 
     const foodsFiltered = foods.filter(food => food.id !== id);
 
@@ -107,7 +127,9 @@ class Dashboard extends Component<iProps,iStateDashboard> {
   }
 
   render() {
-    const { modalOpen, editModalOpen, editingFood, foods } = this.state;
+    const { modalOpen, editModalOpen, editingFood, foods, query, loading, error } = this.state;
+    const normalize = (value: string) => value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const visible = foods.filter(food => normalize(food.name + ' ' + food.description).includes(normalize(query)));
 
     return (
       <>
@@ -125,8 +147,14 @@ class Dashboard extends Component<iProps,iStateDashboard> {
         />
 
         <FoodsContainer data-testid="foods-list">
-          {foods &&
-            foods.map(food => (
+          <section className="menu-search">
+            <h1>Cardápio</h1>
+            <input type="search" value={query} placeholder="Prato ou ingrediente" aria-label="Buscar no cardápio"
+              onChange={event => this.setState({query: event.target.value})} />
+            <p role="status">{loading ? 'Carregando…' : visible.length ? `${visible.length} prato(s)` : 'Nenhum prato encontrado.'}</p>
+            {error && <p role="alert">{error} <button type="button" onClick={this.loadFoods}>Recarregar</button></p>}
+          </section>
+          {visible.map(food => (
               <Food
                 key={food.id}
                 food={food}

@@ -5,8 +5,10 @@ export default createGlobalStyle`
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    outline: 0;
+
   }
+
+  :focus-visible { outline: 3px solid #2258b3; outline-offset: 3px; }
 
   body {
     background: #fff;
